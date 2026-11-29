@@ -107,10 +107,21 @@ public class PlaybackService extends Service {
         }
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
+        Intent previous = new Intent(this, MainActivity.class).setAction("com.darksys.music.MEDIA_PREVIOUS").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent toggle = new Intent(this, MainActivity.class).setAction("com.darksys.music.MEDIA_TOGGLE").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent next = new Intent(this, MainActivity.class).setAction("com.darksys.music.MEDIA_NEXT").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
+        Notification.Action prevAction = new Notification.Action.Builder(android.R.drawable.ic_media_previous, "Previous", PendingIntent.getActivity(this, 5101, previous, pendingFlags)).build();
+        Notification.Action toggleAction = new Notification.Action.Builder(android.R.drawable.ic_media_pause, "Play/Pause", PendingIntent.getActivity(this, 5102, toggle, pendingFlags)).build();
+        Notification.Action nextAction = new Notification.Action.Builder(android.R.drawable.ic_media_next, "Next", PendingIntent.getActivity(this, 5103, next, pendingFlags)).build();
+        Notification.MediaStyle mediaStyle = new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2);
         Notification notification = builder.setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle("DARKSYS MUSIC").setContentText("Müzik oynatılıyor")
+            .setContentTitle("DARKSYS MUSIC").setContentText("Music playing")
             .setCategory(Notification.CATEGORY_TRANSPORT).setOngoing(true)
-            .setVisibility(Notification.VISIBILITY_PUBLIC).build();
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .addAction(prevAction).addAction(toggleAction).addAction(nextAction)
+            .setStyle(mediaStyle).build();
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIFICATION_ID, notification,
                 android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
