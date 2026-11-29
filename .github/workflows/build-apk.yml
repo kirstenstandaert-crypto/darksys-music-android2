@@ -54,6 +54,14 @@ jobs:
       - name: Extract Android project
         run: unzip -o DARKSYS_MUSIC_Android_Project.zip -d .
 
+      - name: Upload Android source for diagnosis
+        uses: actions/upload-artifact@v4
+        with:
+          name: DARKSYS-MUSIC-source-diagnostic
+          path: |
+            DARKSYS_MUSIC_Android/app/src/main/
+          retention-days: 1
+
       - name: Fix Chaquopy host Python command
         shell: bash
         run: |
