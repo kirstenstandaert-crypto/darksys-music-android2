@@ -59,27 +59,24 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           root = Path("DARKSYS_MUSIC_Android")
           changed = 0
           for path in root.rglob("*.gradle*"):
-              source = path.read_text(encoding="utf-8")
-              updated, count = re.subn(
-                  r'(?m)^(\\s*buildPython\\s*(?:=\\s*)?)[\'"]3\\.11[\'"]',
-                  r'\\1"python3"',
-                  source,
-              )
-              if count:
-                  path.write_text(updated, encoding="utf-8")
-                  changed += count
-                  print(f"{path}: buildPython -> python3 ({count})")
+              lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+              updated = []
+              for line in lines:
+                  if "buildPython" in line and "3.11" in line:
+                      indent = line[:len(line) - len(line.lstrip())]
+                      line = indent + 'buildPython "python3"\\n'
+                      changed += 1
+                  updated.append(line)
+              path.write_text("".join(updated), encoding="utf-8")
+              if changed:
+                  print(f"Patched {path}")
           if changed == 0:
-              print("buildPython 3.11 satırı bulunamadı; Gradle dosyaları:")
-              for path in root.rglob("*.gradle*"):
-                  print(f"--- {path}")
-                  print(path.read_text(encoding="utf-8")[:4000])
-              raise SystemExit("Chaquopy buildPython ayarı beklenen biçimde bulunamadı.")
+              raise SystemExit("buildPython 3.11 setting not found in Gradle files")
+          print(f"Updated {changed} setting(s).")
           PY
 
       - name: Set up Gradle
