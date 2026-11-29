@@ -73,6 +73,9 @@ jobs:
       - name: Build Android QuickJS and enable full YouTube extraction
         run: python3 scripts/patch_android_youtube.py
 
+      - name: Add native media notification and lockscreen controls
+        run: python3 scripts/patch_media_notification.py
+
       - name: Upload Android source for diagnosis
         uses: actions/upload-artifact@v4
         with:
