@@ -64,6 +64,9 @@ jobs:
       - name: Fix AAC playback, responsive controls and Android back button
         run: python3 scripts/patch_final.py
 
+      - name: Fix YouTube AAC stream selection and server diagnostics
+        run: python3 scripts/patch_stream.py
+
       - name: Upload Android source for diagnosis
         uses: actions/upload-artifact@v4
         with:
