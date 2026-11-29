@@ -58,7 +58,10 @@ jobs:
       - name: Patch Android playback, notifications and branding
         run: python3 scripts/patch_android.py
 
-      - name: Add playback diagnostics screen and accurate playback state\n        run: python3 scripts/patch_diagnostics.py\n\n      - name: Upload Android source for diagnosis
+      - name: Add playback diagnostics screen and accurate playback state
+        run: python3 scripts/patch_diagnostics.py
+
+      - name: Upload Android source for diagnosis
         uses: actions/upload-artifact@v4
         with:
           name: DARKSYS-MUSIC-source-diagnostic
