@@ -101,7 +101,7 @@ public class PlaybackService extends Service {
         String action = intent == null ? ACTION_START : intent.getAction();
         if (ACTION_STOP.equals(action)) {
             if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
-            stopForeground(true);
+            stopForeground(false);
             stopSelf();
             return START_NOT_STICKY;
         }
