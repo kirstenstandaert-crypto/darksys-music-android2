@@ -68,7 +68,7 @@ jobs:
               for line in lines:
                   if "buildPython" in line and "3.11" in line:
                       indent = line[:len(line) - len(line.lstrip())]
-                      line = indent + 'buildPython "python3"\\n'
+                      line = indent + 'buildPython "python3"' + ("\\n" if line.endswith("\\n") else "")
                       changed += 1
                   updated.append(line)
               path.write_text("".join(updated), encoding="utf-8")
