@@ -49,6 +49,9 @@ replacement = '''                if (playing) startPlaybackService(); else stopP
 
     private void startPlaybackService() {
         Intent i = new Intent(this, PlaybackService.class).setAction(PlaybackService.ACTION_START);
+        if (mediaSession != null) i.putExtra("media_session_token", mediaSession.getSessionToken());
+        i.putExtra("track_title", currentTitle);
+        i.putExtra("track_artist", currentArtist);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
     }
 
@@ -68,6 +71,7 @@ service = r'''package com.darksys.music;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
+import android.app.PendingIntent;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
@@ -115,9 +119,11 @@ public class PlaybackService extends Service {
         Notification.Action prevAction = new Notification.Action.Builder(android.R.drawable.ic_media_previous, "Previous", PendingIntent.getActivity(this, 5101, previous, pendingFlags)).build();
         Notification.Action toggleAction = new Notification.Action.Builder(android.R.drawable.ic_media_pause, "Play/Pause", PendingIntent.getActivity(this, 5102, toggle, pendingFlags)).build();
         Notification.Action nextAction = new Notification.Action.Builder(android.R.drawable.ic_media_next, "Next", PendingIntent.getActivity(this, 5103, next, pendingFlags)).build();
+        android.media.session.MediaSession.Token token = intent == null ? null : (android.media.session.MediaSession.Token) intent.getParcelableExtra("media_session_token");
         Notification.MediaStyle mediaStyle = new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2);
+        if (token != null) mediaStyle.setMediaSession(token);
         Notification notification = builder.setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle("DARKSYS MUSIC").setContentText("Music playing")
+            .setContentTitle(intent == null || intent.getStringExtra("track_title") == null ? "DARKSYS MUSIC" : intent.getStringExtra("track_title")).setContentText(intent == null || intent.getStringExtra("track_artist") == null ? "Music playing" : intent.getStringExtra("track_artist"))
             .setCategory(Notification.CATEGORY_TRANSPORT).setOngoing(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(prevAction).addAction(toggleAction).addAction(nextAction)
