@@ -24,12 +24,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@v3
+
       - name: Accept Android SDK licenses and install required SDK
         shell: bash
         run: |
-          set -o pipefail
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          set -euo pipefail
+          SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}" -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager was not found under ANDROID_HOME"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract Android project
         run: unzip -o DARKSYS_MUSIC_Android_Project.zip -d .
