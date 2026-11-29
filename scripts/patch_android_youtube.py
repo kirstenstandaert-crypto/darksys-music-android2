@@ -64,9 +64,9 @@ with tempfile.TemporaryDirectory(prefix="darksys-qjs-") as temp:
 # Pin the embedded Python interpreter. buildPython is only the host build
 # interpreter; it does not select the Python runtime inside the APK.
 gradle = GRADLE.read_text(encoding="utf-8")
-if not re.search(r'chaquopy\\s*\\{\\s*defaultConfig\\s*\\{\\s*version\\s*=\\s*["\\']3\\.11["\\']', gradle):
-    pattern = r'(chaquopy\\s*\\{\\s*defaultConfig\\s*\\{)'
-    gradle, count = re.subn(pattern, r'\\1\\n        version = "3.11"', gradle, count=1)
+if not re.search(r'chaquopy\s*\{\s*defaultConfig\s*\{\s*version\s*=\s*["\']3\.11["\']', gradle):
+    pattern = r'(chaquopy\s*\{\s*defaultConfig\s*\{)'
+    gradle, count = re.subn(pattern, r'\1\n        version = "3.11"', gradle, count=1)
     if count != 1:
         raise SystemExit("Could not pin Chaquopy embedded Python runtime to 3.11")
     GRADLE.write_text(gradle, encoding="utf-8")
