@@ -10,7 +10,7 @@ imports = [
 "import android.app.Notification;\n", "import android.app.PendingIntent;\n",
 "import android.content.Intent;\n", "import android.graphics.Bitmap;\n",
 "import android.graphics.BitmapFactory;\n", "import android.media.MediaMetadata;\n",
-"import android.media.MediaSession;\n", "import android.media.PlaybackState;\n",
+"import android.media.session.MediaSession;\n", "import android.media.session.PlaybackState;\n",
 "import android.webkit.JavascriptInterface;\n", "import java.net.HttpURLConnection;\n",
 "import java.net.URL;\n"]
 for imp in imports:
