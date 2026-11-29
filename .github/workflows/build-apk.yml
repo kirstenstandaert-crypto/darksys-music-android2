@@ -79,6 +79,36 @@ jobs:
           print(f"Updated {changed} setting(s).")
           PY
 
+      - name: Align Kotlin standard library versions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("DARKSYS_MUSIC_Android")
+          gradle_file = root / "build.gradle"
+          if not gradle_file.exists():
+              raise SystemExit("Root build.gradle bulunamadı.")
+          source = gradle_file.read_text(encoding="utf-8")
+          block = '''
+
+          // Keep Kotlin standard library artifacts on one compatible version.
+          allprojects {
+              configurations.configureEach {
+                  resolutionStrategy.eachDependency { details ->
+                      if (details.requested.group == "org.jetbrains.kotlin" &&
+                          details.requested.name in ["kotlin-stdlib", "kotlin-stdlib-jdk7", "kotlin-stdlib-jdk8"]) {
+                          details.useVersion("1.8.22")
+                      }
+                  }
+              }
+          }
+          '''
+          if "Keep Kotlin standard library artifacts" not in source:
+              gradle_file.write_text(source + block, encoding="utf-8")
+          print("Kotlin standard library dependencies aligned to 1.8.22")
+          PY
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
