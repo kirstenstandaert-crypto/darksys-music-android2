@@ -61,6 +61,16 @@ with tempfile.TemporaryDirectory(prefix="darksys-qjs-") as temp:
         dest.chmod(0o755)
         print(f"Packaged {abi} QuickJS: {dest.stat().st_size} bytes", flush=True)
 
+# Pin the embedded Python interpreter. buildPython is only the host build
+# interpreter; it does not select the Python runtime inside the APK.
+gradle = GRADLE.read_text(encoding="utf-8")
+if not re.search(r'chaquopy\\s*\\{\\s*defaultConfig\\s*\\{\\s*version\\s*=\\s*["\\']3\\.11["\\']', gradle):
+    pattern = r'(chaquopy\\s*\\{\\s*defaultConfig\\s*\\{)'
+    gradle, count = re.subn(pattern, r'\\1\\n        version = "3.11"', gradle, count=1)
+    if count != 1:
+        raise SystemExit("Could not pin Chaquopy embedded Python runtime to 3.11")
+    GRADLE.write_text(gradle, encoding="utf-8")
+
 # Install the EJS challenge solver package alongside yt-dlp without pulling
 # every optional yt-dlp extra (some extras have native wheels unavailable on Android).
 gradle = GRADLE.read_text(encoding="utf-8")
