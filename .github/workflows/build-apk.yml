@@ -6,6 +6,7 @@ on:
     paths:
       - "DARKSYS_MUSIC_Android_Project.zip"
       - ".github/workflows/build-apk.yml"
+      - "scripts/**"
   workflow_dispatch:
 
 permissions:
@@ -53,6 +54,9 @@ jobs:
 
       - name: Extract Android project
         run: unzip -o DARKSYS_MUSIC_Android_Project.zip -d .
+
+      - name: Patch Android playback, notifications and branding
+        run: python3 scripts/patch_android.py
 
       - name: Upload Android source for diagnosis
         uses: actions/upload-artifact@v4
