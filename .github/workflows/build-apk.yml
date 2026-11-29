@@ -59,7 +59,7 @@ jobs:
         with:
           name: DARKSYS-MUSIC-source-diagnostic
           path: |
-            DARKSYS_MUSIC_Android/app/src/main/
+            DARKSYS_MUSIC_Android/
           retention-days: 1
 
       - name: Fix Chaquopy host Python command
