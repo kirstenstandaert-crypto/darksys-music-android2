@@ -61,12 +61,16 @@ with tempfile.TemporaryDirectory(prefix="darksys-qjs-") as temp:
         dest.chmod(0o755)
         print(f"Packaged {abi} QuickJS: {dest.stat().st_size} bytes", flush=True)
 
-# Install the EJS challenge solver package alongside yt-dlp.
+# Install the EJS challenge solver package alongside yt-dlp without pulling
+# every optional yt-dlp extra (some extras have native wheels unavailable on Android).
 gradle = GRADLE.read_text(encoding="utf-8")
-if "install 'yt-dlp[default]'" not in gradle:
-    if "install 'yt-dlp'" not in gradle:
+if "install 'yt-dlp-ejs'" not in gradle:
+    if "install 'yt-dlp[default]'" in gradle:
+        gradle = gradle.replace("install 'yt-dlp[default]'", "install 'yt-dlp'\\n            install 'yt-dlp-ejs'")
+    elif "install 'yt-dlp'" in gradle:
+        gradle = gradle.replace("install 'yt-dlp'", "install 'yt-dlp'\\n            install 'yt-dlp-ejs'")
+    else:
         raise SystemExit("yt-dlp pip dependency not found in app/build.gradle")
-    gradle = gradle.replace("install 'yt-dlp'", "install 'yt-dlp[default]'")
     GRADLE.write_text(gradle, encoding="utf-8")
 
 # Add a safe private-app copy of qjs before starting the embedded Python server.
