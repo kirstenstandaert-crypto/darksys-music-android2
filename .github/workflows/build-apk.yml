@@ -61,6 +61,9 @@ jobs:
       - name: Add playback diagnostics screen and accurate playback state
         run: python3 scripts/patch_diagnostics.py
 
+      - name: Fix AAC playback, responsive controls and Android back button
+        run: python3 scripts/patch_final.py
+
       - name: Upload Android source for diagnosis
         uses: actions/upload-artifact@v4
         with:
