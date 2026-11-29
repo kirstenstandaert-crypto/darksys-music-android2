@@ -50,7 +50,7 @@ jobs:
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
 
       - name: Extract Android project
         run: unzip -o DARKSYS_MUSIC_Android_Project.zip -d .
@@ -69,6 +69,9 @@ jobs:
 
       - name: Capture upstream audio response diagnostics in app
         run: python3 scripts/patch_stream_diagnostics.py
+
+      - name: Build Android QuickJS and enable full YouTube extraction
+        run: python3 scripts/patch_android_youtube.py
 
       - name: Upload Android source for diagnosis
         uses: actions/upload-artifact@v4
