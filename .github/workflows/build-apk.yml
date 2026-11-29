@@ -67,6 +67,9 @@ jobs:
       - name: Fix YouTube AAC stream selection and server diagnostics
         run: python3 scripts/patch_stream.py
 
+      - name: Capture upstream audio response diagnostics in app
+        run: python3 scripts/patch_stream_diagnostics.py
+
       - name: Upload Android source for diagnosis
         uses: actions/upload-artifact@v4
         with:
